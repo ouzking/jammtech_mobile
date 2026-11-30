@@ -95,9 +95,13 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
         newDisarmCode: _disarm.text.isEmpty ? null : _disarm.text,
         newDuressCode: _duress.text.isEmpty ? null : _duress.text,
       );
-      // V1 : le code secret sert aussi à déverrouiller l'application.
+      // Empreintes locales pour le déverrouillage hors ligne : le code secret
+      // et le code de détresse doivent tous deux ouvrir l'application.
       if (!Features.home && _disarm.text.isNotEmpty) {
         await LocalSecurity.instance.setPin(_disarm.text);
+      }
+      if (_duress.text.isNotEmpty) {
+        await LocalSecurity.instance.setDuress(_duress.text);
       }
       for (final c in [_current, _disarm, _duress]) {
         c.clear();

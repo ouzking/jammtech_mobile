@@ -10,6 +10,7 @@ import '../data/repositories/transport_repository.dart';
 import 'inbox_service.dart';
 import 'location_service.dart';
 import 'push_service.dart';
+import 'unlock_service.dart';
 
 /// Orchestration de la session : chargement initial, temps réel, push, déconnexion.
 abstract final class Session {
@@ -18,6 +19,7 @@ abstract final class Session {
   /// Après connexion ou vérification OTP (et au démarrage si déjà connecté).
   static Future<void> onSignedIn() async {
     InboxService.instance.start();
+    UnlockService.flushPending().ignore();
     PushService.instance.registerForUser();
     await refreshAll();
   }

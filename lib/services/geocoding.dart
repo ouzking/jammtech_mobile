@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
+
+import '../data/backend.dart';
 import 'package:latlong2/latlong.dart';
 
 /// Résultat de recherche d'un lieu.
@@ -17,11 +19,11 @@ class PlaceResult {
   final LatLng point;
 }
 
-/// Recherche d'adresses et de lieux (OpenStreetMap / Nominatim), limitée au
-/// Sénégal et favorisant la région de Dakar.
+/// Recherche d'adresses et de lieux (OpenStreetMap).
 ///
-/// Production : passer par un fournisseur dédié ou un service hébergé par
-/// JammTech (la politique d'usage de Nominatim limite à 1 requête/seconde).
+/// Avec le backend : fonction `geocode` (cache partagé, respect de la
+/// politique d'usage OSM). Sans backend (mode démo) : Nominatim en direct,
+/// limité au Sénégal et à la région de Dakar en priorité.
 class Geocoding {
   Geocoding._();
   static final instance = Geocoding._();
@@ -35,6 +37,7 @@ class Geocoding {
   Future<List<PlaceResult>> search(String query) async {
     final q = query.trim();
     if (q.length < 3) return const [];
+    if (Backend.enabled) return _backend({'q': q, 'limit': 6});
     final uri = Uri.https(_host, '/search', {
       'q': q,
       'format': 'jsonv2',
@@ -68,6 +71,10 @@ class Geocoding {
 
   /// Nom lisible d'un point (« Rue 10, Médina »), ou `null`.
   Future<String?> reverse(LatLng p) async {
+    if (Backend.enabled) {
+      final r = await _backend({'lat': p.latitude, 'lng': p.longitude});
+      return r.isEmpty ? null : r.first.name;
+    }
     final uri = Uri.https(_host, '/reverse', {
       'lat': '${p.latitude}',
       'lon': '${p.longitude}',
@@ -85,6 +92,35 @@ class Geocoding {
       return name.isEmpty ? null : name;
     } catch (_) {
       return null;
+    }
+  }
+
+  /// Fonction `geocode` : {places: [{label, lat, lng, type}]}.
+  Future<List<PlaceResult>> _backend(Map<String, dynamic> body) async {
+    try {
+      final r = await Backend.invoke('geocode', body: body);
+      return [
+        for (final p in (r['places'] as List? ?? const []))
+          () {
+            final m = (p as Map).cast<String, dynamic>();
+            final parts = (m['label'] as String? ?? '')
+                .split(',')
+                .map((x) => x.trim())
+                .where((x) => x.isNotEmpty)
+                .toList();
+            return PlaceResult(
+              // « Marché Sandaga, Rue Braconnier » / « Commune de Dakar-Plateau… »
+              name: parts.take(2).join(', '),
+              detail: parts.skip(2).take(3).join(', '),
+              point: LatLng(
+                (m['lat'] as num).toDouble(),
+                (m['lng'] as num).toDouble(),
+              ),
+            );
+          }(),
+      ];
+    } catch (_) {
+      return const [];
     }
   }
 

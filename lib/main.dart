@@ -9,6 +9,7 @@ import 'services/app_navigator.dart';
 import 'services/local_security.dart';
 import 'services/push_service.dart';
 import 'services/theme_controller.dart';
+import 'services/unlock_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -24,6 +25,9 @@ Future<void> main() async {
   await PushService.instance.init();
   await LocalSecurity.instance.load();
   await ThemeController.instance.load();
+  // Déverrouillage hors ligne (détresse comprise) transmis au retour.
+  LocalSecurity.instance.onResumed = () =>
+      UnlockService.flushPending().ignore();
   // Verrouillage après 1 minute en arrière-plan (si un PIN est défini).
   LocalSecurity.instance.onLockRequired = () {
     appNavigator?.push(

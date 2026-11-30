@@ -23,6 +23,7 @@ export 'transport/trip_wizard.dart';
 export 'v1/welcome_v1.dart';
 export 'v1/phone_login.dart';
 export 'v1/home_v1.dart';
+export 'v1/forgot_secret.dart';
 export 'profil/settings.dart';
 export 'profil/security.dart';
 export 'profil/security_codes.dart';

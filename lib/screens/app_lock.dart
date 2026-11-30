@@ -3,7 +3,9 @@ import 'package:flutter/services.dart';
 
 import '../core/widgets/widgets.dart';
 import '../services/local_security.dart';
+import '../services/unlock_service.dart';
 import 'disarm_keypad.dart';
+import 'v1/forgot_secret.dart';
 
 /// Écran de verrouillage (PIN local ou biométrie).
 ///
@@ -22,6 +24,8 @@ class AppLockScreen extends StatefulWidget {
 class _AppLockScreenState extends State<AppLockScreen> {
   final _sec = LocalSecurity.instance;
   int _failures = 0;
+  bool _checking = false;
+  String? _error;
 
   @override
   void initState() {
@@ -37,13 +41,30 @@ class _AppLockScreenState extends State<AppLockScreen> {
     }
   }
 
+  /// Code secret ou code de détresse : même chemin, même résultat visible.
   Future<void> _check(String pin) async {
-    if (await _sec.checkPin(pin)) {
+    if (_checking) return;
+    setState(() => _checking = true);
+    final r = await UnlockService.attempt(pin);
+    if (!mounted) return;
+    if (r.ok) {
       widget.onUnlocked();
       return;
     }
     HapticFeedback.heavyImpact();
-    setState(() => _failures++);
+    setState(() {
+      _checking = false;
+      _failures++;
+      _error = r.message;
+    });
+  }
+
+  Future<void> _forgot() async {
+    final done = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const ForgotSecretScreen()),
+    );
+    if (done == true && mounted) widget.onUnlocked();
   }
 
   @override
@@ -88,12 +109,22 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 const Spacer(),
                 const BrandMark(size: 64),
                 const SizedBox(height: Gap.xl),
-                CodeKeypad(
-                  title: 'JammTech est verrouillé',
-                  subtitle: _failures == 0
-                      ? 'Saisissez votre code PIN'
-                      : 'Code incorrect ($_failures)',
-                  onSubmit: _check,
+                if (_checking)
+                  const Padding(
+                    padding: EdgeInsets.all(Gap.xxl),
+                    child: CircularProgressIndicator(),
+                  )
+                else
+                  CodeKeypad(
+                    title: 'JammTech est verrouillé',
+                    subtitle: _failures == 0
+                        ? 'Tapez votre code secret'
+                        : (_error ?? 'Code incorrect'),
+                    onSubmit: _check,
+                  ),
+                TextButton(
+                  onPressed: _checking ? null : _forgot,
+                  child: const Text('Code oublié ?'),
                 ),
                 if (_sec.biometricsEnabled)
                   TextButton.icon(
