@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:jammtech/core/theme/app_colors.dart';
 import 'package:jammtech/core/widgets/brand_logo.dart';
 
 Future<void> _render(
@@ -39,16 +38,22 @@ Future<void> _render(
   });
 }
 
+/// Fond clair du logo « Transport sécurisé ».
+const _light = Color(0xFFF5F7FB);
+
 void main() {
   testWidgets('icônes de marque', (tester) async {
     addTearDown(tester.view.reset);
 
-    // Icône carrée pleine (iOS, Android ancienne génération, stores).
+    // Icône carrée pleine (iOS, Android ancienne génération, stores) :
+    // fond clair, comme le logo officiel.
     await _render(
       tester,
       const ColoredBox(
-        color: AppColors.background,
-        child: Center(child: JammLogoMark(size: 600, glow: false)),
+        color: _light,
+        child: Center(
+          child: JammLogoMark(size: 560, glow: false, onDark: false),
+        ),
       ),
       const Size(1024, 1024),
       'assets/brand/app_icon_1024.png',
@@ -57,17 +62,30 @@ void main() {
     // Premier plan de l'icône adaptative Android : zone sûre ≈ 61 %.
     await _render(
       tester,
-      const Center(child: JammLogoMark(size: 520, glow: false)),
+      const Center(child: JammLogoMark(size: 480, glow: false, onDark: false)),
       const Size(1024, 1024),
       'assets/brand/app_icon_foreground_1024.png',
     );
 
-    // Emblème seul sur fond transparent (écran de lancement).
+    // Emblème pour l'écran de lancement (fond sombre : avec liseré).
     await _render(
       tester,
-      const Center(child: JammLogoMark(size: 652, glow: false)),
-      const Size(652, 790),
+      const Center(child: JammLogoMark(size: 640, glow: false)),
+      const Size(668, 824),
       'assets/brand/logo_mark.png',
+    );
+
+    // Emblème sur fond clair, pour comparaison avec le logo officiel.
+    await _render(
+      tester,
+      const ColoredBox(
+        color: _light,
+        child: Center(
+          child: JammLogoMark(size: 668, glow: false, onDark: false),
+        ),
+      ),
+      const Size(668, 824),
+      'build/brand_check.png',
     );
   });
 }
