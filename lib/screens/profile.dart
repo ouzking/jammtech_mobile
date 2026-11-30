@@ -14,6 +14,7 @@ import '../routes.dart';
 import '../services/session.dart';
 import 'app_page.dart';
 import 'home.dart' show UserAvatar;
+import '../core/config/features.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.standalone = false});
@@ -218,10 +219,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         value: '${d?.contactsCount ?? '–'}',
                         label: 'Proches',
                       ),
-                      _Stat(
-                        value: '${d?.devicesCount ?? '–'}',
-                        label: 'Appareils',
-                      ),
+                      if (Features.home)
+                        _Stat(
+                          value: '${d?.devicesCount ?? '–'}',
+                          label: 'Appareils',
+                        ),
                     ],
                   ),
                 ],
@@ -260,7 +262,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       icon: Icons.shield_outlined,
                       color: AppColors.success,
                       title: 'Sécurité',
-                      subtitle: 'Codes, biométrie, appareils connectés',
+                      subtitle: Features.home
+                          ? 'Codes, biométrie, appareils connectés'
+                          : 'Code secret, biométrie, appareils connectés',
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.security),
                     ),

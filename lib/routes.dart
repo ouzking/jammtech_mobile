@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'core/config/features.dart';
 import 'screens/screens.dart';
 import 'services/inbox_service.dart';
 
@@ -33,13 +34,19 @@ abstract final class AppRoutes {
 
 final Map<String, WidgetBuilder> appRoutes = {
   AppRoutes.splash: (_) => const SplashScreen(),
-  AppRoutes.onboarding: (_) => const OnboardingScreen(),
-  AppRoutes.login: (_) => const LoginScreen(),
-  AppRoutes.register: (_) => const RegisterScreen(),
+  // V1 (Transport) : accueil, connexion par SMS et écran principal simplifiés.
+  // V2 (FEATURE_HOME) : parcours complet avec la maison sécurisée.
+  AppRoutes.onboarding: (_) =>
+      Features.home ? const OnboardingScreen() : const WelcomeV1Screen(),
+  AppRoutes.login: (_) =>
+      Features.home ? const LoginScreen() : const PhoneLoginScreen(),
+  AppRoutes.register: (_) =>
+      Features.home ? const RegisterScreen() : const PhoneLoginScreen(),
   AppRoutes.forgotPassword: (_) => const ForgotPasswordScreen(),
   // L'accueil est une coquille à onglets ; les autres routes ouvrent
   // directement l'onglet ou l'écran concerné.
-  AppRoutes.home: (_) => const MainShell(),
+  AppRoutes.home: (_) =>
+      Features.home ? const MainShell() : const HomeV1Screen(),
   AppRoutes.map: (_) => const MapScreen(standalone: true),
   AppRoutes.alerts: (_) => const AlertsScreen(standalone: true),
   AppRoutes.smartHome: (_) => const SmartHomeScreen(standalone: true),
@@ -54,7 +61,8 @@ final Map<String, WidgetBuilder> appRoutes = {
   AppRoutes.contacts: (_) => const ContactsScreen(),
   AppRoutes.protectedPeople: (_) => const ProtectedPeopleScreen(),
   AppRoutes.transport: (_) => const TransportScreen(standalone: true),
-  AppRoutes.startTrip: (_) => const StartTripScreen(),
+  AppRoutes.startTrip: (_) =>
+      Features.home ? const StartTripScreen() : const TripWizardScreen(),
 };
 
 /// Routes qui reçoivent des arguments.

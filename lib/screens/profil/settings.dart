@@ -5,6 +5,7 @@ import '../../data/backend.dart';
 import '../../data/repositories/account_repository.dart';
 import '../app_page.dart';
 import 'server_prefs.dart';
+import '../../core/config/features.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -146,14 +147,15 @@ class _SettingsScreenState extends State<SettingsScreen>
               const GroupLabel('Données'),
               SettingsGroup(
                 children: [
-                  SwitchSettingsTile(
-                    icon: Icons.wifi_rounded,
-                    color: AppColors.info,
-                    title: 'Vidéos en Wi-Fi uniquement',
-                    subtitle: 'Économise votre forfait mobile',
-                    value: flag('videos_wifi_only'),
-                    onChanged: (v) => setPref('videos_wifi_only', v),
-                  ),
+                  if (Features.home)
+                    SwitchSettingsTile(
+                      icon: Icons.wifi_rounded,
+                      color: AppColors.info,
+                      title: 'Vidéos en Wi-Fi uniquement',
+                      subtitle: 'Économise votre forfait mobile',
+                      value: flag('videos_wifi_only'),
+                      onChanged: (v) => setPref('videos_wifi_only', v),
+                    ),
                   SwitchSettingsTile(
                     icon: Icons.insights_rounded,
                     color: AppColors.info,

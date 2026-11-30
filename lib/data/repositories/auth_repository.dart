@@ -62,6 +62,17 @@ class AuthRepository {
     }
   }
 
+  /// Connexion sans mot de passe (V1, façon Wave) : un code SMS, qui crée le
+  /// compte s'il n'existe pas encore. Le numéro est ainsi vérifié d'office.
+  Future<void> sendLoginCode(String phone) async {
+    if (!Backend.enabled) return _demoDelay();
+    try {
+      await _auth.signInWithOtp(phone: toE164(phone), shouldCreateUser: true);
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
+
   /// Mot de passe oublié, étape 1 : code envoyé uniquement si le compte existe.
   Future<void> sendResetCode(String phone) async {
     if (!Backend.enabled) return _demoDelay();

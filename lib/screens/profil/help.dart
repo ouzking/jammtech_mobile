@@ -1,10 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../../core/config/features.dart';
 import '../../core/widgets/widgets.dart';
 import '../app_page.dart';
 import '../emergency_sheets.dart';
 
 const _faq = [
+  (
+    'Comment fonctionne un trajet sécurisé ?',
+    'Choisissez comment vous voyagez, où vous allez et combien de temps cela '
+        'prend. Vos proches suivent votre trajet. Si vous n’arrivez pas à '
+        'l’heure, nous vous demandons si tout va bien ; sans réponse, vos '
+        'proches sont alertés, même si votre téléphone est éteint.',
+  ),
   (
     'Comment fonctionne le bouton SOS ?',
     'Maintenez le bouton SOS pendant 3 secondes. Un compte à rebours de '
@@ -19,18 +27,20 @@ const _faq = [
   (
     'Puis-je utiliser JammTech sans connexion Internet ?',
     'Les appels d’urgence fonctionnent sans Internet. L’envoi de la position '
-        'et des vidéos nécessite une connexion mobile ou Wi-Fi.',
+        'nécessite une connexion mobile ou Wi-Fi. Vos proches sans '
+        'l’application reçoivent un SMS.',
   ),
+  if (Features.home)
+    (
+      'Combien de temps mes vidéos sont-elles conservées ?',
+      'Les enregistrements sont conservés 30 jours, puis supprimés '
+          'automatiquement. Vous pouvez les supprimer à tout moment.',
+    ),
   (
-    'Combien de temps mes vidéos sont-elles conservées ?',
-    'Les enregistrements sont conservés 30 jours, puis supprimés '
-        'automatiquement. Vous pouvez les supprimer à tout moment.',
-  ),
-  (
-    'Qu’est-ce que le code de contrainte ?',
-    'Un code secret à utiliser si l’on vous force à désarmer le système : '
-        'l’alarme semble désactivée, mais une alerte silencieuse est envoyée '
-        'à vos proches.',
+    'Qu’est-ce que le code de détresse ?',
+    'Un second code à utiliser si l’on vous force à dire que tout va bien : '
+        'l’application fait comme si tout était normal, mais une alerte '
+        'silencieuse est envoyée à vos proches avec votre position.',
   ),
 ];
 

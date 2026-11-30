@@ -5,11 +5,16 @@ import '../../core/widgets/widgets.dart';
 import '../../data/backend.dart';
 import '../../data/repositories/home_repository.dart';
 import '../app_page.dart';
+import '../../core/config/features.dart';
+import '../../services/local_security.dart';
 
 /// Code de désarmement et code de contrainte.
 ///
 /// Les codes ne sont jamais stockés ni journalisés sur l'appareil : ils ne
 /// vivent que dans les champs de saisie, effacés à la fermeture.
+const _secretLabel = Features.home ? 'Code de désarmement' : 'Code secret';
+const _duressLabel = Features.home ? 'Code de contrainte' : 'Code de détresse';
+
 class SecurityCodesScreen extends StatefulWidget {
   const SecurityCodesScreen({super.key});
 
@@ -90,6 +95,10 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
         newDisarmCode: _disarm.text.isEmpty ? null : _disarm.text,
         newDuressCode: _duress.text.isEmpty ? null : _duress.text,
       );
+      // V1 : le code secret sert aussi à déverrouiller l'application.
+      if (!Features.home && _disarm.text.isNotEmpty) {
+        await LocalSecurity.instance.setPin(_disarm.text);
+      }
       for (final c in [_current, _disarm, _duress]) {
         c.clear();
       }
@@ -127,7 +136,7 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return AppPage(
-      title: 'Codes de sécurité',
+      title: Features.home ? 'Codes de sécurité' : 'Code secret',
       glow: AppColors.success,
       slivers: [
         PageSection(
@@ -135,7 +144,7 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
             children: [
               Expanded(
                 child: _StatusTile(
-                  label: 'Code de désarmement',
+                  label: _secretLabel,
                   set: _hasDisarm,
                   loading: _loadingStatus,
                 ),
@@ -143,7 +152,7 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
               const SizedBox(width: Gap.sm),
               Expanded(
                 child: _StatusTile(
-                  label: 'Code de contrainte',
+                  label: _duressLabel,
                   set: _hasDuress,
                   loading: _loadingStatus,
                 ),
@@ -160,7 +169,7 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
                 if (_hasDisarm) ...[
                   _codeField(
                     _current,
-                    'Code de désarmement actuel',
+                    '$_secretLabel actuel',
                     Icons.lock_outline_rounded,
                     validator: (v) => _codeRule(v, optional: false),
                   ),
@@ -168,28 +177,26 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
                 ],
                 _codeField(
                   _disarm,
-                  _hasDisarm
-                      ? 'Nouveau code de désarmement'
-                      : 'Code de désarmement',
+                  _hasDisarm ? 'Nouveau ${_secretLabel.toLowerCase()}' : _secretLabel,
                   Icons.lock_open_rounded,
                 ),
                 const SizedBox(height: Gap.xs),
                 Text(
-                  'Utilisé pour désarmer la maison.',
+                  Features.home
+                      ? 'Utilisé pour désarmer la maison.'
+                      : 'Il ouvre l’application et confirme que tout va bien pendant un trajet.',
                   style: t.bodySmall?.copyWith(color: AppColors.textTertiary),
                 ),
                 const SizedBox(height: Gap.lg),
                 _codeField(
                   _duress,
-                  _hasDuress
-                      ? 'Nouveau code de contrainte'
-                      : 'Code de contrainte',
+                  _hasDuress ? 'Nouveau ${_duressLabel.toLowerCase()}' : _duressLabel,
                   Icons.warning_amber_rounded,
                   validator: (v) {
                     final base = _codeRule(v);
                     if (base != null) return base;
                     if ((v ?? '').isNotEmpty && v == _disarm.text) {
-                      return 'Doit être différent du code de désarmement';
+                      return 'Doit être différent du ${_secretLabel.toLowerCase()}';
                     }
                     return null;
                   },
@@ -208,10 +215,15 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
                       const SizedBox(width: Gap.sm),
                       Expanded(
                         child: Text(
-                          'Si quelqu’un vous force à désarmer, saisissez le code '
-                          'de contrainte : l’application se comporte exactement '
-                          'comme un désarmement normal, mais vos proches '
-                          'reçoivent une alerte discrète avec votre position.',
+                          Features.home
+                              ? 'Si quelqu’un vous force à désarmer, saisissez le code '
+                                    'de contrainte : l’application se comporte exactement '
+                                    'comme un désarmement normal, mais vos proches '
+                                    'reçoivent une alerte discrète avec votre position.'
+                              : 'Si quelqu’un vous force à dire que tout va bien, tapez '
+                                    'le code de détresse : l’application fait comme si de '
+                                    'rien n’était, mais vos proches reçoivent une alerte '
+                                    'discrète avec votre position.',
                           style: t.bodySmall?.copyWith(
                             color: AppColors.textSecondary,
                           ),

@@ -9,6 +9,7 @@ import '../../routes.dart';
 import '../../services/local_security.dart';
 import '../app_page.dart';
 import '../disarm_keypad.dart';
+import '../../core/config/features.dart';
 
 class SecurityScreen extends StatefulWidget {
   const SecurityScreen({super.key});
@@ -361,13 +362,15 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   ),
                 ],
               ),
-              const GroupLabel('Maison'),
+              GroupLabel(Features.home ? 'Maison' : 'Code secret'),
               SettingsGroup(
                 children: [
                   SettingsTile(
                     icon: Icons.dialpad_rounded,
                     color: AppColors.danger,
-                    title: 'Codes de désarmement et de contrainte',
+                    title: Features.home
+                        ? 'Codes de désarmement et de contrainte'
+                        : 'Code secret et code de détresse',
                     subtitle: _hasDuress
                         ? 'Code de contrainte défini'
                         : _hasDisarm

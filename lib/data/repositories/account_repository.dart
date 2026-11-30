@@ -74,6 +74,19 @@ class AccountRepository {
     }
   }
 
+  Future<void> setFullName(String name) async {
+    if (!Backend.enabled) return;
+    try {
+      await Backend.client
+          .from('profiles')
+          .update({'full_name': name.trim()})
+          .eq('id', _uid!);
+      await refreshDashboard();
+    } catch (e) {
+      throw toAppException(e);
+    }
+  }
+
   Future<void> setLanguage(String code) async {
     if (!Backend.enabled) return;
     try {

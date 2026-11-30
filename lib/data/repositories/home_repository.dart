@@ -159,5 +159,15 @@ class HomeRepository {
     }
   }
 
+  /// Code secret unique (V1) : crée le code s'il n'existe pas, sinon le
+  /// vérifie (ré-enregistrer le même code n'aboutit que si l'ancien est juste).
+  Future<void> setupSecretCode(String code) async {
+    final status = await securityCodesStatus();
+    await setSecurityCodes(
+      currentDisarmCode: status.hasDisarm ? code : null,
+      newDisarmCode: code,
+    );
+  }
+
   void clear() => devices.value = const [];
 }
