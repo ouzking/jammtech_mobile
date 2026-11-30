@@ -217,10 +217,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                         onPressed: () => Navigator.maybePop(context),
                       ),
                       const Spacer(),
-                      const StatusPill(
-                        label: 'En direct',
-                        color: AppColors.danger,
-                      ),
+                      StatusPill(label: 'En direct', color: AppColors.danger),
                     ],
                   ),
                   const SizedBox(height: Gap.md),
@@ -250,7 +247,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                                     ? 'Alerte discrète — ne l’appelez pas'
                                     : '$_name a déclenché un SOS',
                                 style: t.titleSmall?.copyWith(
-                                  color: Colors.white,
+                                  color: _silent
+                                      ? AppColors.textPrimary
+                                      : Colors.white,
                                 ),
                               ),
                               Text(
@@ -259,7 +258,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                                           'Un appel pourrait le·la mettre en danger.'
                                     : 'Sa position est partagée avec vous en direct.',
                                 style: t.bodySmall?.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.85),
+                                  color: _silent
+                                      ? AppColors.textSecondary
+                                      : Colors.white.withValues(alpha: 0.85),
                                 ),
                               ),
                             ],
@@ -300,7 +301,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
                   else
                     Row(
                       children: [
-                        const IconBadge(
+                        IconBadge(
                           icon: Icons.my_location_rounded,
                           color: AppColors.danger,
                         ),

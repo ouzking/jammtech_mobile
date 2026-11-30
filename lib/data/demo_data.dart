@@ -158,7 +158,7 @@ abstract final class DemoData {
   ];
 
   /// Numéros d'urgence du Sénégal.
-  static const emergencyNumbers = <EmergencyNumber>[
+  static final emergencyNumbers = <EmergencyNumber>[
     EmergencyNumber(
       'Police',
       '17',

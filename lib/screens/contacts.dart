@@ -154,7 +154,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                               IconButton(
                                 tooltip: 'Appeler',
                                 onPressed: () => callNumber(context, c.phone),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.call_outlined,
                                   color: AppColors.success,
                                 ),
@@ -162,7 +162,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                               IconButton(
                                 tooltip: 'Retirer',
                                 onPressed: () => _remove(c),
-                                icon: const Icon(
+                                icon: Icon(
                                   Icons.delete_outline_rounded,
                                   color: AppColors.textTertiary,
                                 ),

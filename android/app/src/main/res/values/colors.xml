@@ -2,5 +2,5 @@
 <resources>
     <!-- Fond du logo JammTech -->
     <color name="ic_launcher_background">#F5F7FB</color>
-    <color name="splash_background">#0A0F1E</color>
+    <color name="splash_background">#F5F7FB</color>
 </resources>

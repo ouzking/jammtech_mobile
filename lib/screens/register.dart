@@ -156,7 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ? AppColors.danger
                                 : AppColors.textSecondary,
                           ),
-                          children: const [
+                          children: [
                             TextSpan(
                               text: 'conditions d’utilisation',
                               style: TextStyle(color: AppColors.brandBright),
@@ -194,7 +194,7 @@ class PasswordStrengthMeter extends StatelessWidget {
   final String password;
 
   static const _labels = ['', 'Faible', 'Moyen', 'Bon', 'Excellent'];
-  static const _colors = [
+  static final _colors = [
     AppColors.surfaceHighest,
     AppColors.danger,
     AppColors.warning,

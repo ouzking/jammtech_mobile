@@ -62,7 +62,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
                 borderColor: AppColors.danger.withValues(alpha: 0.25),
                 child: Row(
                   children: [
-                    const IconBadge(
+                    IconBadge(
                       icon: Icons.priority_high_rounded,
                       color: AppColors.danger,
                     ),

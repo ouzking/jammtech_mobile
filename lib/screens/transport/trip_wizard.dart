@@ -558,7 +558,7 @@ class _ConfirmStep extends StatelessWidget {
             const SizedBox(height: Gap.lg),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.shield_rounded,
                   color: AppColors.textTertiary,
                   size: 18,
@@ -742,7 +742,7 @@ class _MapPickerState extends State<_MapPicker> {
             ),
           ),
           // Repère central
-          const IgnorePointer(
+          IgnorePointer(
             child: Center(
               child: Padding(
                 padding: EdgeInsets.only(bottom: 48),
@@ -804,7 +804,7 @@ class _MapPickerState extends State<_MapPicker> {
                                   strokeWidth: 2,
                                 ),
                               )
-                            : const Icon(
+                            : Icon(
                                 Icons.search_rounded,
                                 color: AppColors.textSecondary,
                               ),
@@ -883,7 +883,7 @@ class _MapPickerState extends State<_MapPicker> {
                           itemBuilder: (_, i) {
                             final r = _results[i];
                             return ListTile(
-                              leading: const Icon(
+                              leading: Icon(
                                 Icons.place_rounded,
                                 color: AppColors.success,
                               ),
@@ -923,10 +923,7 @@ class _MapPickerState extends State<_MapPicker> {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
-                          Icons.place_rounded,
-                          color: AppColors.danger,
-                        ),
+                        Icon(Icons.place_rounded, color: AppColors.danger),
                         const SizedBox(width: Gap.xs),
                         Expanded(
                           child: Text(

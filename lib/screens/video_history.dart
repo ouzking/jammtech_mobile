@@ -344,7 +344,7 @@ class _VideoCard extends StatelessWidget {
                 IconButton(
                   tooltip: 'Supprimer',
                   onPressed: onDelete,
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.delete_outline_rounded,
                     color: AppColors.textTertiary,
                   ),
@@ -412,7 +412,7 @@ class _Thumbnail extends StatelessWidget {
               ),
             ),
             if (video.motion)
-              const Positioned(
+              Positioned(
                 top: Gap.sm,
                 left: Gap.sm,
                 child: StatusPill(label: 'Mouvement', color: AppColors.warning),

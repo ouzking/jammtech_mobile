@@ -212,10 +212,7 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.shield_moon_outlined,
-                        color: AppColors.danger,
-                      ),
+                      Icon(Icons.shield_moon_outlined, color: AppColors.danger),
                       const SizedBox(width: Gap.sm),
                       Expanded(
                         child: Text(

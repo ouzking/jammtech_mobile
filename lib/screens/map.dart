@@ -201,7 +201,7 @@ class _MapScreenState extends State<MapScreen> {
           ),
 
           // Dégradé haut pour la lisibilité de l'en-tête.
-          const Positioned(
+          Positioned(
             top: 0,
             left: 0,
             right: 0,

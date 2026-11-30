@@ -14,14 +14,17 @@ class JammLogoMark extends StatelessWidget {
     super.key,
     this.size = 72,
     this.glow = true,
-    this.onDark = true,
-  });
+    bool? onDark,
+  }) : _onDark = onDark;
 
   final double size;
 
   /// Halo bleu sous l'emblème (désactivé pour les icônes plates).
   final bool glow;
-  final bool onDark;
+  final bool? _onDark;
+
+  /// Par défaut : suit le thème actif.
+  bool get onDark => _onDark ?? AppColors.isDark;
 
   static const aspect = 824 / 668;
 
@@ -136,12 +139,14 @@ class JammWordmark extends StatelessWidget {
     super.key,
     this.fontSize = 34,
     this.tagline = true,
-    this.onDark = true,
-  });
+    bool? onDark,
+  }) : _onDark = onDark;
 
   final double fontSize;
   final bool tagline;
-  final bool onDark;
+  final bool? _onDark;
+
+  bool get onDark => _onDark ?? AppColors.isDark;
 
   @override
   Widget build(BuildContext context) {

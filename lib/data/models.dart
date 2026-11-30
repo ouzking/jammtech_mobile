@@ -9,15 +9,21 @@ T _enum<T extends Enum>(List<T> values, Object? name, T fallback) =>
     values.firstWhere((e) => e.name == name, orElse: () => fallback);
 
 enum AlertSeverity {
-  critical('Critique', AppColors.danger, Icons.gpp_maybe_rounded),
-  warning('Avertissement', AppColors.warning, Icons.warning_amber_rounded),
-  info('Information', AppColors.info, Icons.info_outline_rounded);
+  critical('Critique', Icons.gpp_maybe_rounded),
+  warning('Avertissement', Icons.warning_amber_rounded),
+  info('Information', Icons.info_outline_rounded);
 
-  const AlertSeverity(this.label, this.color, this.icon);
+  const AlertSeverity(this.label, this.icon);
 
   final String label;
-  final Color color;
   final IconData icon;
+
+  /// Couleur du thème actif (clair ou sombre).
+  Color get color => switch (this) {
+    critical => AppColors.danger,
+    warning => AppColors.warning,
+    info => AppColors.info,
+  };
 }
 
 class SecurityAlert {
@@ -180,31 +186,43 @@ class EmergencyNumber {
 }
 
 enum ArmMode {
-  disarmed('Désarmé', Icons.lock_open_rounded, AppColors.textSecondary),
-  home('Présence', Icons.home_rounded, AppColors.warning),
-  away('Absence', Icons.shield_rounded, AppColors.success);
+  disarmed('Désarmé', Icons.lock_open_rounded),
+  home('Présence', Icons.home_rounded),
+  away('Absence', Icons.shield_rounded);
 
-  const ArmMode(this.label, this.icon, this.color);
+  const ArmMode(this.label, this.icon);
 
   final String label;
   final IconData icon;
-  final Color color;
+
+  Color get color => switch (this) {
+    disarmed => AppColors.textSecondary,
+    home => AppColors.warning,
+    away => AppColors.success,
+  };
 
   static ArmMode parse(Object? v) => _enum(values, v, ArmMode.disarmed);
 }
 
 enum DeviceType {
-  camera('Caméra', Icons.videocam_rounded, AppColors.brand),
-  siren('Sirène', Icons.campaign_rounded, AppColors.danger),
-  light('Éclairage', Icons.lightbulb_rounded, AppColors.warning),
-  lock('Serrure', Icons.lock_rounded, AppColors.success),
-  sensor('Capteur', Icons.sensors_rounded, AppColors.info);
+  camera('Caméra', Icons.videocam_rounded),
+  siren('Sirène', Icons.campaign_rounded),
+  light('Éclairage', Icons.lightbulb_rounded),
+  lock('Serrure', Icons.lock_rounded),
+  sensor('Capteur', Icons.sensors_rounded);
 
-  const DeviceType(this.label, this.icon, this.color);
+  const DeviceType(this.label, this.icon);
 
   final String label;
   final IconData icon;
-  final Color color;
+
+  Color get color => switch (this) {
+    camera => AppColors.brand,
+    siren => AppColors.danger,
+    light => AppColors.warning,
+    lock => AppColors.success,
+    sensor => AppColors.info,
+  };
 }
 
 class SmartDevice {

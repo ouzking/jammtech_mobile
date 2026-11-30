@@ -121,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.verified_user_rounded,
                     size: 16,
                     color: AppColors.success,

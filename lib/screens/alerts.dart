@@ -306,7 +306,7 @@ class AlertTile extends StatelessWidget {
                           const SizedBox(height: 3),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.place_outlined,
                                 size: 13,
                                 color: AppColors.textTertiary,

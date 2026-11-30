@@ -64,7 +64,7 @@ class JammMap extends StatelessWidget {
           urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
           userAgentPackageName: 'sn.jammtech.app',
           // Tuiles assombries pour rester dans la charte (mode nuit).
-          tileBuilder: darkModeTileBuilder,
+          tileBuilder: AppColors.isDark ? darkModeTileBuilder : null,
         ),
         if (circles.isNotEmpty) CircleLayer(circles: circles),
         if (polylines.isNotEmpty) PolylineLayer(polylines: polylines),

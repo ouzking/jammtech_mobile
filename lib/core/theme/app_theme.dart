@@ -8,8 +8,24 @@ import 'app_colors.dart';
 import 'app_tokens.dart';
 
 abstract final class AppTheme {
-  static ThemeData get dark {
-    const scheme = ColorScheme.dark(
+  static ThemeData get dark => _withPalette(AppPalette.dark);
+  static ThemeData get light => _withPalette(AppPalette.light);
+
+  /// Construit le thème Material à partir d'une palette (les jetons
+  /// [AppColors] lisent la palette active pendant la construction).
+  static ThemeData _withPalette(AppPalette p) {
+    final previous = AppColors.palette;
+    AppColors.palette = p;
+    try {
+      return _build(p);
+    } finally {
+      AppColors.palette = previous;
+    }
+  }
+
+  static ThemeData _build(AppPalette p) {
+    final scheme = ColorScheme(
+      brightness: p.brightness,
       primary: AppColors.brand,
       onPrimary: Colors.white,
       secondary: AppColors.success,
@@ -26,7 +42,7 @@ abstract final class AppTheme {
 
     final base = ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
+      brightness: p.brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
       splashFactory: InkSparkle.splashFactory,
@@ -90,7 +106,7 @@ abstract final class AppTheme {
 
     return base.copyWith(
       textTheme: textTheme,
-      pageTransitionsTheme: const PageTransitionsTheme(
+      pageTransitionsTheme: PageTransitionsTheme(
         builders: {
           TargetPlatform.android: SharedAxisPageTransitionsBuilder(
             transitionType: SharedAxisTransitionType.horizontal,
@@ -113,7 +129,9 @@ abstract final class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: true,
         foregroundColor: AppColors.textPrimary,
-        systemOverlayStyle: SystemUiOverlayStyle.light,
+        systemOverlayStyle: p.isDark
+            ? SystemUiOverlayStyle.light
+            : SystemUiOverlayStyle.dark,
         titleTextStyle: textTheme.titleLarge,
       ),
       inputDecorationTheme: InputDecorationTheme(
@@ -138,11 +156,11 @@ abstract final class AppTheme {
         ),
         suffixIconColor: AppColors.textTertiary,
         errorStyle: textTheme.bodySmall?.copyWith(color: AppColors.danger),
-        border: const OutlineInputBorder(
+        border: OutlineInputBorder(
           borderRadius: Radii.mdAll,
           borderSide: BorderSide(color: AppColors.border),
         ),
-        enabledBorder: const OutlineInputBorder(
+        enabledBorder: OutlineInputBorder(
           borderRadius: Radii.mdAll,
           borderSide: BorderSide(color: AppColors.border),
         ),
@@ -150,11 +168,11 @@ abstract final class AppTheme {
           borderRadius: Radii.mdAll,
           borderSide: BorderSide(color: AppColors.brand, width: 1.5),
         ),
-        errorBorder: const OutlineInputBorder(
+        errorBorder: OutlineInputBorder(
           borderRadius: Radii.mdAll,
           borderSide: BorderSide(color: AppColors.danger),
         ),
-        focusedErrorBorder: const OutlineInputBorder(
+        focusedErrorBorder: OutlineInputBorder(
           borderRadius: Radii.mdAll,
           borderSide: BorderSide(color: AppColors.danger, width: 1.5),
         ),
@@ -184,7 +202,7 @@ abstract final class AppTheme {
               ? AppColors.brand
               : Colors.transparent,
         ),
-        side: const BorderSide(color: AppColors.textTertiary, width: 1.5),
+        side: BorderSide(color: AppColors.textTertiary, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -226,7 +244,7 @@ abstract final class AppTheme {
           color: AppColors.textSecondary,
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
+      bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
@@ -235,7 +253,7 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.xl)),
         ),
       ),
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: AppColors.border,
         thickness: 1,
         space: 1,
@@ -243,7 +261,7 @@ abstract final class AppTheme {
       chipTheme: ChipThemeData(
         backgroundColor: AppColors.surfaceHigh,
         selectedColor: AppColors.brand.withValues(alpha: 0.2),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border),
         labelStyle: textTheme.labelMedium,
         shape: const StadiumBorder(),
         showCheckmark: false,

@@ -12,8 +12,8 @@ class AppCard extends StatelessWidget {
     this.onTap,
     this.padding = const EdgeInsets.all(Gap.md),
     this.gradient,
-    this.color = AppColors.surface,
-    this.borderColor = AppColors.border,
+    this.color,
+    this.borderColor,
     this.radius = Radii.lgAll,
     this.glow,
   });
@@ -22,8 +22,10 @@ class AppCard extends StatelessWidget {
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
   final Gradient? gradient;
-  final Color color;
-  final Color borderColor;
+
+  /// Par défaut : surface et bordure du thème actif.
+  final Color? color;
+  final Color? borderColor;
   final BorderRadius radius;
 
   /// Ombre colorée subtile sous la carte.
@@ -34,10 +36,10 @@ class AppCard extends StatelessWidget {
     final card = Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: gradient == null ? color : null,
+        color: gradient == null ? (color ?? AppColors.surface) : null,
         gradient: gradient,
         borderRadius: radius,
-        border: Border.all(color: borderColor),
+        border: Border.all(color: borderColor ?? AppColors.border),
         boxShadow: glow == null
             ? null
             : [
@@ -105,16 +107,17 @@ class StatusPill extends StatelessWidget {
   const StatusPill({
     super.key,
     required this.label,
-    this.color = AppColors.success,
+    Color? color,
     this.dot = true,
-  });
+  }) : _color = color;
 
   final String label;
-  final Color color;
+  final Color? _color;
   final bool dot;
 
   @override
   Widget build(BuildContext context) {
+    final color = _color ?? AppColors.success;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(

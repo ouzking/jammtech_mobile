@@ -294,7 +294,7 @@ class _HomeV1ScreenState extends State<HomeV1Screen> {
                         AppCard(
                           child: Row(
                             children: [
-                              const IconBadge(
+                              IconBadge(
                                 icon: Icons.history_rounded,
                                 color: AppColors.textSecondary,
                               ),

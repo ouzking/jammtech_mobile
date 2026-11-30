@@ -227,7 +227,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                                   if (mounted) _msg(e.message, error: true);
                                 }
                               },
-                              child: const Text(
+                              child: Text(
                                 'Déconnecter',
                                 style: TextStyle(color: AppColors.danger),
                               ),
@@ -513,7 +513,7 @@ class _TotpDialogState extends State<_TotpDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text(
+          child: Text(
             'Annuler',
             style: TextStyle(color: AppColors.textSecondary),
           ),

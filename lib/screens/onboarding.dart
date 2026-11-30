@@ -13,7 +13,7 @@ class _Slide {
   final String body;
 }
 
-const _slides = [
+final _slides = [
   _Slide(
     Icons.shield_rounded,
     AppColors.brand,
@@ -86,7 +86,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       duration: Motion.medium,
                       child: TextButton(
                         onPressed: _isLast ? null : _finish,
-                        child: const Text(
+                        child: Text(
                           'Passer',
                           style: TextStyle(color: AppColors.textSecondary),
                         ),

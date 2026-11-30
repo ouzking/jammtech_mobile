@@ -212,7 +212,7 @@ class HomeScreen extends StatelessWidget {
                   AppCard(
                     child: Row(
                       children: [
-                        const IconBadge(
+                        IconBadge(
                           icon: Icons.check_rounded,
                           color: AppColors.success,
                         ),

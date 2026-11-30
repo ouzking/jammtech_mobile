@@ -322,7 +322,7 @@ class _StartTripScreenState extends State<StartTripScreen> {
                   child: Row(
                     children: [
                       _photo == null
-                          ? const IconBadge(
+                          ? IconBadge(
                               icon: Icons.photo_camera_outlined,
                               color: AppColors.info,
                             )
@@ -344,7 +344,7 @@ class _StartTripScreenState extends State<StartTripScreen> {
                           style: t.titleSmall,
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.chevron_right_rounded,
                         color: AppColors.textTertiary,
                       ),
@@ -395,10 +395,7 @@ class _StartTripScreenState extends State<StartTripScreen> {
                   borderColor: AppColors.violet.withValues(alpha: 0.3),
                   child: Row(
                     children: [
-                      const Icon(
-                        Icons.nights_stay_rounded,
-                        color: AppColors.violet,
-                      ),
+                      Icon(Icons.nights_stay_rounded, color: AppColors.violet),
                       const SizedBox(width: Gap.sm),
                       Expanded(
                         child: Text(

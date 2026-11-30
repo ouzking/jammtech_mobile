@@ -59,13 +59,13 @@ class _WelcomeV1ScreenState extends State<WelcomeV1Screen> {
                   text: 'Vous prenez un taxi, une moto, un bus',
                 ),
                 const _Arrow(),
-                const _Story(
+                _Story(
                   icon: Icons.family_restroom_rounded,
                   color: AppColors.success,
                   text: 'Vos proches suivent votre trajet',
                 ),
                 const _Arrow(),
-                const _Story(
+                _Story(
                   icon: Icons.notifications_active_rounded,
                   color: AppColors.danger,
                   text: 'Pas arrivé ? Ils sont alertés',
@@ -127,7 +127,7 @@ class _Arrow extends StatelessWidget {
   const _Arrow();
 
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(vertical: 4),
     child: Icon(
       Icons.keyboard_arrow_down_rounded,

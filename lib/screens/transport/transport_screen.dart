@@ -199,7 +199,7 @@ class _TransportScreenState extends State<TransportScreen> {
                   AppCard(
                     child: Row(
                       children: [
-                        const IconBadge(
+                        IconBadge(
                           icon: Icons.gps_fixed_rounded,
                           color: AppColors.violet,
                         ),
@@ -225,7 +225,7 @@ class _TransportScreenState extends State<TransportScreen> {
                           ),
                         ),
                         const SizedBox(width: Gap.xs),
-                        const StatusPill(
+                        StatusPill(
                           label: 'Bientôt',
                           color: AppColors.violet,
                           dot: false,
@@ -517,7 +517,7 @@ class _ActiveTripCard extends StatelessWidget {
               const SizedBox(height: Gap.md),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.shield_outlined,
                     size: 16,
                     color: AppColors.textTertiary,

@@ -12,6 +12,8 @@ import '../data/models.dart';
 import '../data/repositories/account_repository.dart';
 import '../routes.dart';
 import '../services/session.dart';
+import '../services/theme_controller.dart';
+import 'profil/settings.dart' show showAppearanceSheet;
 import 'app_page.dart';
 import 'home.dart' show UserAvatar;
 import '../core/config/features.dart';
@@ -288,6 +290,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       onTap: () =>
                           Navigator.pushNamed(context, AppRoutes.settings),
                     ),
+                    ValueListenableBuilder(
+                      valueListenable: ThemeController.instance.mode,
+                      builder: (context, mode, _) => SettingsTile(
+                        icon: Icons.contrast_rounded,
+                        color: AppColors.violet,
+                        title: 'Apparence',
+                        subtitle: ThemeController.instance.label(mode),
+                        onTap: () => showAppearanceSheet(context),
+                      ),
+                    ),
                     SettingsTile(
                       icon: Icons.help_outline_rounded,
                       color: AppColors.info,
@@ -418,7 +430,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text(
+          child: Text(
             'Annuler',
             style: TextStyle(color: AppColors.textSecondary),
           ),

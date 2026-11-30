@@ -377,7 +377,7 @@ class _SosButton extends StatelessWidget {
                       height: _size,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const RadialGradient(
+                        gradient: RadialGradient(
                           center: Alignment(-0.3, -0.4),
                           radius: 1.0,
                           colors: [
@@ -585,7 +585,7 @@ class _SentView extends StatelessWidget {
         AppCard(
           child: Row(
             children: [
-              const IconBadge(
+              IconBadge(
                 icon: Icons.my_location_rounded,
                 color: AppColors.success,
               ),
@@ -612,7 +612,7 @@ class _SentView extends StatelessWidget {
         AppCard(
           child: Row(
             children: [
-              const IconBadge(icon: Icons.send_rounded, color: AppColors.info),
+              IconBadge(icon: Icons.send_rounded, color: AppColors.info),
               const SizedBox(width: Gap.md),
               Expanded(
                 child: Text(
@@ -654,7 +654,7 @@ class _SentView extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const Icon(
+                      Icon(
                         Icons.done_all_rounded,
                         size: 18,
                         color: AppColors.success,
@@ -682,7 +682,7 @@ class _SentView extends StatelessWidget {
         Center(
           child: TextButton(
             onPressed: resolving ? null : () => onResolve('cancelled'),
-            child: const Text(
+            child: Text(
               'C’était une fausse alerte',
               style: TextStyle(color: AppColors.textSecondary),
             ),
@@ -706,7 +706,7 @@ class _SendingView extends StatelessWidget {
       child: Column(
         children: [
           const Spacer(),
-          const SizedBox(
+          SizedBox(
             width: 72,
             height: 72,
             child: CircularProgressIndicator(
@@ -754,7 +754,7 @@ class _FailedView extends StatelessWidget {
       child: Column(
         children: [
           const Spacer(),
-          const IconBadge(
+          IconBadge(
             icon: Icons.error_outline_rounded,
             color: AppColors.danger,
             size: 72,

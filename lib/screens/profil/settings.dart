@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/backend.dart';
 import '../../data/repositories/account_repository.dart';
+import '../../services/theme_controller.dart';
 import '../app_page.dart';
 import 'server_prefs.dart';
 import '../../core/config/features.dart';
@@ -46,10 +47,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
                 title: Text(l),
                 trailing: l == _language
-                    ? const Icon(
-                        Icons.check_rounded,
-                        color: AppColors.brandBright,
-                      )
+                    ? Icon(Icons.check_rounded, color: AppColors.brandBright)
                     : null,
                 onTap: () => Navigator.pop(context, l),
               ),
@@ -107,11 +105,19 @@ class _SettingsScreenState extends State<SettingsScreen>
                     subtitle: _language,
                     onTap: _chooseLanguage,
                   ),
-                  const SettingsTile(
-                    icon: Icons.dark_mode_outlined,
-                    color: AppColors.violet,
-                    title: 'Apparence',
-                    subtitle: 'Sombre — optimisé pour la nuit',
+                  ValueListenableBuilder(
+                    valueListenable: ThemeController.instance.mode,
+                    builder: (context, mode, _) => SettingsTile(
+                      icon: switch (mode) {
+                        ThemeMode.light => Icons.light_mode_rounded,
+                        ThemeMode.dark => Icons.dark_mode_rounded,
+                        ThemeMode.system => Icons.brightness_auto_rounded,
+                      },
+                      color: AppColors.violet,
+                      title: 'Apparence',
+                      subtitle: ThemeController.instance.label(mode),
+                      onTap: () => showAppearanceSheet(context),
+                    ),
                   ),
                 ],
               ),
@@ -176,6 +182,115 @@ class _SettingsScreenState extends State<SettingsScreen>
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Choix de l'apparence : automatique (comme le téléphone), clair ou sombre.
+Future<void> showAppearanceSheet(BuildContext context) {
+  final controller = ThemeController.instance;
+  return showModalBottomSheet<void>(
+    context: context,
+    builder: (context) {
+      final t = Theme.of(context).textTheme;
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Gap.page, 0, Gap.page, Gap.md),
+          child: ValueListenableBuilder(
+            valueListenable: controller.mode,
+            builder: (context, current, _) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Apparence', style: t.headlineSmall),
+                const SizedBox(height: Gap.lg),
+                Row(
+                  children: [
+                    for (final (mode, icon, caption) in const [
+                      (
+                        ThemeMode.system,
+                        Icons.brightness_auto_rounded,
+                        'Comme le téléphone',
+                      ),
+                      (ThemeMode.light, Icons.light_mode_rounded, 'Fond clair'),
+                      (ThemeMode.dark, Icons.dark_mode_rounded, 'Fond sombre'),
+                    ]) ...[
+                      Expanded(
+                        child: _AppearanceChoice(
+                          icon: icon,
+                          label: controller.label(mode),
+                          caption: caption,
+                          selected: current == mode,
+                          onTap: () => controller.set(mode),
+                        ),
+                      ),
+                      if (mode != ThemeMode.dark) const SizedBox(width: Gap.sm),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+class _AppearanceChoice extends StatelessWidget {
+  const _AppearanceChoice({
+    required this.icon,
+    required this.label,
+    required this.caption,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String caption;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: label,
+      child: AnimatedContainer(
+        duration: Motion.fast,
+        padding: const EdgeInsets.symmetric(
+          vertical: Gap.md,
+          horizontal: Gap.xs,
+        ),
+        decoration: BoxDecoration(
+          color: selected
+              ? AppColors.brand.withValues(alpha: 0.14)
+              : AppColors.surfaceHigh,
+          borderRadius: Radii.lgAll,
+          border: Border.all(
+            color: selected ? AppColors.brand : AppColors.border,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Icon(
+              icon,
+              size: 32,
+              color: selected ? AppColors.brand : AppColors.textSecondary,
+            ),
+            const SizedBox(height: Gap.xs),
+            Text(label, style: t.titleSmall),
+            Text(
+              caption,
+              textAlign: TextAlign.center,
+              style: t.bodySmall?.copyWith(color: AppColors.textSecondary),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

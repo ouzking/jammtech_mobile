@@ -152,7 +152,7 @@ class SettingsTile extends StatelessWidget {
               const SizedBox(width: Gap.xs),
               trailing ??
                   (onTap != null
-                      ? const Icon(
+                      ? Icon(
                           Icons.chevron_right_rounded,
                           color: AppColors.textTertiary,
                         )
@@ -243,9 +243,10 @@ void showAppSnack(
   BuildContext context,
   String message, {
   IconData icon = Icons.check_circle_rounded,
-  Color color = AppColors.success,
+  Color? color,
   SnackBarAction? action,
 }) {
+  color ??= AppColors.success;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -279,7 +280,7 @@ Future<bool> confirmAction(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context, false),
-          child: const Text(
+          child: Text(
             'Annuler',
             style: TextStyle(color: AppColors.textSecondary),
           ),

@@ -8,17 +8,18 @@ class AppBackground extends StatelessWidget {
     super.key,
     required this.child,
     this.glow = AppColors.brand,
-    this.secondaryGlow = AppColors.violet,
-  });
+    Color? secondaryGlow,
+  }) : _secondaryGlow = secondaryGlow;
 
   final Widget child;
   final Color glow;
-  final Color secondaryGlow;
+  final Color? _secondaryGlow;
 
   @override
   Widget build(BuildContext context) {
+    final secondaryGlow = _secondaryGlow ?? AppColors.violet;
     return DecoratedBox(
-      decoration: const BoxDecoration(color: AppColors.background),
+      decoration: BoxDecoration(color: AppColors.background),
       child: Stack(
         children: [
           Positioned(

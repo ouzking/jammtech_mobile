@@ -8,6 +8,7 @@ import 'screens/app_lock.dart';
 import 'services/app_navigator.dart';
 import 'services/local_security.dart';
 import 'services/push_service.dart';
+import 'services/theme_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,6 +23,7 @@ Future<void> main() async {
   await Backend.init();
   await PushService.instance.init();
   await LocalSecurity.instance.load();
+  await ThemeController.instance.load();
   // Verrouillage après 1 minute en arrière-plan (si un PIN est défini).
   LocalSecurity.instance.onLockRequired = () {
     appNavigator?.push(
@@ -37,6 +39,9 @@ Future<void> main() async {
   runApp(const JammTechApp());
 }
 
+final _light = AppTheme.light;
+final _dark = AppTheme.dark;
+
 class JammTechApp extends StatelessWidget {
   const JammTechApp({super.key, this.initialRoute = AppRoutes.splash});
 
@@ -44,16 +49,25 @@ class JammTechApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'JammTech',
-      navigatorKey: appNavigatorKey,
-      theme: AppTheme.dark,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
-      initialRoute: initialRoute,
-      routes: appRoutes,
-      onGenerateRoute: onGenerateRoute,
+    return ValueListenableBuilder(
+      valueListenable: ThemeController.instance.mode,
+      builder: (context, mode, _) => MaterialApp(
+        debugShowCheckedModeBanner: false,
+        title: 'JammTech',
+        navigatorKey: appNavigatorKey,
+        theme: _light,
+        darkTheme: _dark,
+        themeMode: mode,
+        initialRoute: initialRoute,
+        routes: appRoutes,
+        onGenerateRoute: onGenerateRoute,
+        // La palette suit la luminosité effective (choix de l'utilisateur
+        // ou réglage du téléphone en mode automatique).
+        builder: (context, child) {
+          ThemeController.instance.sync(Theme.of(context).brightness);
+          return child!;
+        },
+      ),
     );
   }
 }

@@ -270,7 +270,7 @@ class _SmartHomeScreenState extends State<SmartHomeScreen> {
                     Navigator.pushNamed(context, AppRoutes.videoHistory),
                 child: Row(
                   children: [
-                    const IconBadge(
+                    IconBadge(
                       icon: Icons.video_library_rounded,
                       color: AppColors.violet,
                     ),
@@ -291,7 +291,7 @@ class _SmartHomeScreenState extends State<SmartHomeScreen> {
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       color: AppColors.textTertiary,
                     ),
@@ -647,7 +647,7 @@ class _LiveBadgeState extends State<_LiveBadge>
             child: Container(
               width: 7,
               height: 7,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.danger,
                 shape: BoxShape.circle,
               ),

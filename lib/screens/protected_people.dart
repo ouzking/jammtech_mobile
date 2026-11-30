@@ -140,7 +140,7 @@ class _ProtectedPeopleScreenState extends State<ProtectedPeopleScreen> {
                             IconButton(
                               tooltip: 'Appeler',
                               onPressed: () => callNumber(context, p.phone),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.call_outlined,
                                 color: AppColors.success,
                               ),
@@ -148,7 +148,7 @@ class _ProtectedPeopleScreenState extends State<ProtectedPeopleScreen> {
                             IconButton(
                               tooltip: 'Ne plus protéger',
                               onPressed: () => _leave(p),
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.logout_rounded,
                                 color: AppColors.textTertiary,
                               ),
