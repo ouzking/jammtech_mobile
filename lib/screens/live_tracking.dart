@@ -2,16 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
 import '../core/utils/formatters.dart';
+import '../core/widgets/jamm_map.dart';
 import '../core/widgets/widgets.dart';
 import '../data/backend.dart';
 import '../data/repositories/contacts_repository.dart';
 import '../data/repositories/location_repository.dart';
 import '../services/inbox_service.dart';
-import 'map.dart' show darkMapStyle;
 
 /// Suivi en direct d'une personne protégée pendant son SOS.
 class LiveTrackingScreen extends StatefulWidget {
@@ -25,7 +24,8 @@ class LiveTrackingScreen extends StatefulWidget {
 
 class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   final _trail = <LivePoint>[];
-  GoogleMapController? _map;
+  final _map = MapController();
+  bool _mapReady = false;
   RealtimeChannel? _channel;
   StreamSubscription<SosClosed>? _closedSub;
   bool _loading = true;
@@ -68,7 +68,6 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
     _closedSub?.cancel();
     final c = _channel;
     if (c != null) Backend.client.removeChannel(c);
-    _map?.dispose();
     super.dispose();
   }
 
@@ -116,9 +115,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
   void _focus() {
     final last = _trail.isEmpty ? null : _trail.last;
     if (last == null) return;
-    _map?.animateCamera(
-      CameraUpdate.newLatLngZoom(LatLng(last.lat, last.lng), 16.5),
-    );
+    if (_mapReady) _map.move(LatLng(last.lat, last.lng), 16.5);
   }
 
   Future<void> _onClosed(SosClosed e) async {
@@ -166,48 +163,43 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: GoogleMap(
-              initialCameraPosition: CameraPosition(target: target, zoom: 15),
-              style: darkMapStyle,
-              zoomControlsEnabled: false,
-              mapToolbarEnabled: false,
-              myLocationButtonEnabled: false,
-              padding: const EdgeInsets.only(top: 160, bottom: 240),
-              onMapCreated: (c) {
-                _map = c;
+            child: FlutterMapReady(
+              onReady: () {
+                _mapReady = true;
                 _focus();
               },
-              polylines: {
-                if (_trail.length > 1)
-                  Polyline(
-                    polylineId: const PolylineId('trail'),
-                    color: AppColors.danger,
-                    width: 4,
-                    points: [for (final p in _trail) LatLng(p.lat, p.lng)],
-                  ),
-              },
-              markers: {
-                if (last != null)
-                  Marker(
-                    markerId: const MarkerId('last'),
-                    position: target,
-                    infoWindow: InfoWindow(
-                      title: _name,
-                      snippet: 'À ${clockWithSeconds(last.time)}',
+              child: JammMap(
+                controller: _map,
+                center: target,
+                zoom: 15,
+                polylines: [
+                  if (_trail.length > 1)
+                    Polyline(
+                      points: [for (final p in _trail) LatLng(p.lat, p.lng)],
+                      color: AppColors.danger,
+                      strokeWidth: 5,
                     ),
-                  ),
-              },
-              circles: {
-                if (last != null)
-                  Circle(
-                    circleId: const CircleId('acc'),
-                    center: target,
-                    radius: last.accuracy.clamp(10, 200),
-                    fillColor: AppColors.danger.withValues(alpha: 0.12),
-                    strokeColor: AppColors.danger.withValues(alpha: 0.5),
-                    strokeWidth: 1,
-                  ),
-              },
+                ],
+                circles: [
+                  if (last != null)
+                    CircleMarker(
+                      point: target,
+                      radius: last.accuracy.clamp(10, 200).toDouble(),
+                      useRadiusInMeter: true,
+                      color: AppColors.danger.withValues(alpha: 0.12),
+                      borderColor: AppColors.danger.withValues(alpha: 0.5),
+                      borderStrokeWidth: 1,
+                    ),
+                ],
+                markers: [
+                  if (last != null)
+                    dotMarker(
+                      target,
+                      color: AppColors.danger,
+                      icon: Icons.person,
+                    ),
+                ],
+              ),
             ),
           ),
 

@@ -41,6 +41,10 @@
 	<string>Pendant une alerte SOS, JammTech continue de transmettre votre position à vos proches, même écran éteint.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>JammTech utilise Face ID pour déverrouiller l’application.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>JammTech utilise le micro pour que vous puissiez dire votre destination au lieu de l’écrire.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>JammTech transforme votre voix en texte pour trouver le lieu que vous avez dit.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

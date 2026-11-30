@@ -177,7 +177,9 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
                 ],
                 _codeField(
                   _disarm,
-                  _hasDisarm ? 'Nouveau ${_secretLabel.toLowerCase()}' : _secretLabel,
+                  _hasDisarm
+                      ? 'Nouveau ${_secretLabel.toLowerCase()}'
+                      : _secretLabel,
                   Icons.lock_open_rounded,
                 ),
                 const SizedBox(height: Gap.xs),
@@ -190,7 +192,9 @@ class _SecurityCodesScreenState extends State<SecurityCodesScreen> {
                 const SizedBox(height: Gap.lg),
                 _codeField(
                   _duress,
-                  _hasDuress ? 'Nouveau ${_duressLabel.toLowerCase()}' : _duressLabel,
+                  _hasDuress
+                      ? 'Nouveau ${_duressLabel.toLowerCase()}'
+                      : _duressLabel,
                   Icons.warning_amber_rounded,
                   validator: (v) {
                     final base = _codeRule(v);

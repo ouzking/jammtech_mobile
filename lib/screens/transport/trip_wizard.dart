@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/jamm_map.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/backend.dart';
 import '../../data/models.dart';
@@ -11,10 +13,11 @@ import '../../data/repositories/contacts_repository.dart';
 import '../../data/repositories/transport_repository.dart';
 import '../../routes.dart';
 import '../../services/location_service.dart';
+import '../../services/geocoding.dart';
 import '../../services/places.dart';
+import '../../services/speech.dart';
 import '../../services/voice.dart';
 import '../emergency_sheets.dart' show ContactAvatar;
-import '../map.dart' show darkMapStyle;
 import '../v1/v1_widgets.dart';
 
 enum _WStep { mode, place, time, vehicle, confirm }
@@ -89,13 +92,19 @@ class _TripWizardScreenState extends State<TripWizardScreen> {
       _next();
       return;
     }
-    final point = await _pickOnMap(
+    final picked = await _pickOnMap(
       title: 'Où est « $label » ?',
       voice:
-          'Déplacez la carte pour mettre le repère sur $label, puis appuyez sur C’est ici.',
+          'Où se trouve $label ? Écrivez le lieu, ou appuyez sur le micro et dites-le. '
+          'Vous pouvez aussi déplacer la carte. Puis appuyez sur C’est ici.',
     );
-    if (point == null) return;
-    final place = SavedPlace(key, label, point.latitude, point.longitude);
+    if (picked == null) return;
+    final place = SavedPlace(
+      key,
+      label,
+      picked.point.latitude,
+      picked.point.longitude,
+    );
     await Places.instance.save(place);
     if (!mounted) return;
     setState(() => _place = place);
@@ -103,25 +112,29 @@ class _TripWizardScreenState extends State<TripWizardScreen> {
   }
 
   Future<void> _chooseOther() async {
-    final point = await _pickOnMap(
+    final picked = await _pickOnMap(
       title: 'Où allez-vous ?',
       voice:
-          'Déplacez la carte pour mettre le repère sur votre destination, puis appuyez sur C’est ici.',
+          'Où allez-vous ? Écrivez le lieu, ou appuyez sur le micro et dites-le. '
+          'Vous pouvez aussi déplacer la carte. Puis appuyez sur C’est ici.',
     );
-    if (point == null || !mounted) return;
+    if (picked == null || !mounted) return;
     setState(
       () => _place = SavedPlace(
         'other',
-        'Destination',
-        point.latitude,
-        point.longitude,
+        picked.label ?? 'Destination',
+        picked.point.latitude,
+        picked.point.longitude,
       ),
     );
     _next();
   }
 
-  Future<LatLng?> _pickOnMap({required String title, required String voice}) {
-    return Navigator.push<LatLng>(
+  Future<PickedPlace?> _pickOnMap({
+    required String title,
+    required String voice,
+  }) {
+    return Navigator.push<PickedPlace>(
       context,
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -590,7 +603,11 @@ class _Line extends StatelessWidget {
   );
 }
 
-/// Sélection d'un point : repère fixe au centre, on déplace la carte.
+/// Lieu choisi : point + nom (trouvé, dicté ou déduit de la carte).
+typedef PickedPlace = ({LatLng point, String? label});
+
+/// Choix d'une destination : recherche écrite ou dictée, ou repère au centre
+/// de la carte que l'on déplace.
 class _MapPicker extends StatefulWidget {
   const _MapPicker({required this.title, required this.voice});
 
@@ -602,8 +619,15 @@ class _MapPicker extends StatefulWidget {
 }
 
 class _MapPickerState extends State<_MapPicker> {
-  LatLng _center = const LatLng(14.7167, -17.4677);
-  GoogleMapController? _map;
+  final _map = MapController();
+  final _query = TextEditingController();
+  final _focus = FocusNode();
+  LatLng _center = dakar;
+  String? _label;
+  List<PlaceResult> _results = const [];
+  bool _searching = false;
+  Timer? _debounce;
+  Timer? _reverseDebounce;
 
   @override
   void initState() {
@@ -611,30 +635,110 @@ class _MapPickerState extends State<_MapPicker> {
     Voice.instance.guide(widget.voice);
     final last = LocationService.instance.lastPosition.value;
     if (last != null) _center = LatLng(last.latitude, last.longitude);
+    _locate();
   }
 
   @override
   void dispose() {
-    _map?.dispose();
+    _debounce?.cancel();
+    _reverseDebounce?.cancel();
+    _query.dispose();
+    _focus.dispose();
+    Speech.instance.stop();
     super.dispose();
+  }
+
+  Future<void> _locate() async {
+    final p = await LocationService.instance
+        .currentPosition()
+        .timeout(const Duration(seconds: 4), onTimeout: () => null)
+        .catchError((_) => null);
+    if (p == null || !mounted) return;
+    _map.move(LatLng(p.latitude, p.longitude), 16);
+  }
+
+  void _onQueryChanged(String q) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 600), () => _search(q));
+  }
+
+  Future<void> _search(String q) async {
+    if (q.trim().length < 3) {
+      setState(() => _results = const []);
+      return;
+    }
+    setState(() => _searching = true);
+    final r = await Geocoding.instance.search(q);
+    if (!mounted) return;
+    setState(() {
+      _results = r;
+      _searching = false;
+    });
+    if (r.isEmpty) {
+      Voice.instance.guide(
+        'Je n’ai pas trouvé ce lieu. Essayez autrement ou déplacez la carte.',
+      );
+    }
+  }
+
+  Future<void> _dictate() async {
+    HapticFeedback.mediumImpact();
+    Voice.instance.stop();
+    _focus.unfocus();
+    final text = await Speech.instance.listenOnce(
+      onPartial: (t) => setState(() => _query.text = t),
+    );
+    if (!mounted) return;
+    if (text == null) {
+      showAppSnack(
+        context,
+        'Je n’ai rien entendu. Appuyez sur le micro et parlez.',
+        icon: Icons.mic_off_rounded,
+        color: AppColors.warning,
+      );
+      return;
+    }
+    _query.text = text;
+    _search(text);
+  }
+
+  void _select(PlaceResult r) {
+    HapticFeedback.selectionClick();
+    _focus.unfocus();
+    setState(() {
+      _results = const [];
+      _label = r.name;
+      _query.text = r.name;
+    });
+    _center = r.point;
+    _map.move(r.point, 17);
+    Voice.instance.guide('${r.name}. Appuyez sur C’est ici.');
+  }
+
+  void _onMoved(LatLng c) {
+    _center = c;
+    // Nom du lieu sous le repère (seulement si rien n'a été choisi/écrit).
+    if (_query.text.isNotEmpty) return;
+    _reverseDebounce?.cancel();
+    _reverseDebounce = Timer(const Duration(milliseconds: 900), () async {
+      final name = await Geocoding.instance.reverse(c);
+      if (mounted && _query.text.isEmpty) setState(() => _label = name);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
           Positioned.fill(
-            child: GoogleMap(
-              initialCameraPosition: CameraPosition(target: _center, zoom: 15),
-              style: darkMapStyle,
-              myLocationEnabled: true,
-              myLocationButtonEnabled: false,
-              zoomControlsEnabled: false,
-              mapToolbarEnabled: false,
-              onMapCreated: (c) => _map = c,
-              onCameraMove: (p) => _center = p.target,
+            child: JammMap(
+              controller: _map,
+              center: _center,
+              zoom: 15,
+              onPositionChanged: _onMoved,
             ),
           ),
           // Repère central
@@ -646,6 +750,7 @@ class _MapPickerState extends State<_MapPicker> {
                   Icons.location_on_rounded,
                   size: 56,
                   color: AppColors.danger,
+                  shadows: [Shadow(color: Colors.black54, blurRadius: 12)],
                 ),
               ),
             ),
@@ -653,29 +758,150 @@ class _MapPickerState extends State<_MapPicker> {
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.all(Gap.md),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  GlassIconButton(
-                    icon: Icons.close_rounded,
-                    tooltip: 'Fermer',
-                    onPressed: () => Navigator.pop(context),
+                  Row(
+                    children: [
+                      GlassIconButton(
+                        icon: Icons.close_rounded,
+                        tooltip: 'Fermer',
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      const SizedBox(width: Gap.sm),
+                      Expanded(
+                        child: Text(
+                          widget.title,
+                          style: t.titleLarge?.copyWith(
+                            shadows: const [
+                              Shadow(color: Colors.black, blurRadius: 8),
+                            ],
+                          ),
+                        ),
+                      ),
+                      SpeakButton(widget.voice, size: 44),
+                    ],
                   ),
-                  const SizedBox(width: Gap.sm),
-                  Expanded(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: Gap.md,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.background.withValues(alpha: 0.9),
-                        borderRadius: Radii.mdAll,
-                      ),
-                      child: Text(widget.title, style: t.titleMedium),
+                  const SizedBox(height: Gap.sm),
+                  // Recherche : écrire ou parler
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: Radii.lgAll,
+                      border: Border.all(color: AppColors.borderStrong),
+                      boxShadow: const [
+                        BoxShadow(color: Colors.black54, blurRadius: 16),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: Gap.md),
+                        _searching
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.search_rounded,
+                                color: AppColors.textSecondary,
+                              ),
+                        Expanded(
+                          child: TextField(
+                            controller: _query,
+                            focusNode: _focus,
+                            textInputAction: TextInputAction.search,
+                            textCapitalization: TextCapitalization.sentences,
+                            onChanged: _onQueryChanged,
+                            onSubmitted: _search,
+                            style: t.titleMedium,
+                            decoration: const InputDecoration(
+                              hintText: 'Écrire ou dire le lieu…',
+                              filled: false,
+                              border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
+                            ),
+                          ),
+                        ),
+                        if (_query.text.isNotEmpty)
+                          IconButton(
+                            tooltip: 'Effacer',
+                            icon: const Icon(Icons.close_rounded),
+                            onPressed: () => setState(() {
+                              _query.clear();
+                              _results = const [];
+                              _label = null;
+                            }),
+                          ),
+                        ValueListenableBuilder(
+                          valueListenable: Speech.instance.listening,
+                          builder: (context, on, _) => Padding(
+                            padding: const EdgeInsets.all(6),
+                            child: Pressable(
+                              onTap: on ? Speech.instance.stop : _dictate,
+                              semanticLabel: 'Dire le lieu',
+                              child: AnimatedContainer(
+                                duration: Motion.fast,
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: on
+                                      ? AppColors.dangerGradient
+                                      : AppColors.brandGradient,
+                                ),
+                                child: Icon(
+                                  on ? Icons.stop_rounded : Icons.mic_rounded,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: Gap.sm),
-                  SpeakButton(widget.voice, size: 44),
+                  if (_results.isNotEmpty)
+                    Container(
+                      margin: const EdgeInsets.only(top: Gap.xs),
+                      constraints: const BoxConstraints(maxHeight: 300),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: Radii.lgAll,
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Material(
+                        type: MaterialType.transparency,
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          padding: EdgeInsets.zero,
+                          itemCount: _results.length,
+                          separatorBuilder: (_, _) => const Divider(),
+                          itemBuilder: (_, i) {
+                            final r = _results[i];
+                            return ListTile(
+                              leading: const Icon(
+                                Icons.place_rounded,
+                                color: AppColors.success,
+                              ),
+                              title: Text(r.name, style: t.titleSmall),
+                              subtitle: Text(
+                                r.detail,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.bodySmall?.copyWith(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                              onTap: () => _select(r),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -684,31 +910,58 @@ class _MapPickerState extends State<_MapPicker> {
             left: Gap.page,
             right: Gap.page,
             bottom: MediaQuery.paddingOf(context).bottom + Gap.lg,
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                GlassIconButton(
-                  icon: Icons.my_location_rounded,
-                  tooltip: 'Ma position',
-                  size: 60,
-                  onPressed: () async {
-                    final p = await LocationService.instance.currentPosition();
-                    if (p != null) {
-                      _map?.animateCamera(
-                        CameraUpdate.newLatLngZoom(
-                          LatLng(p.latitude, p.longitude),
-                          16,
+                if (_label != null)
+                  Container(
+                    margin: const EdgeInsets.only(bottom: Gap.sm),
+                    padding: const EdgeInsets.all(Gap.sm),
+                    decoration: BoxDecoration(
+                      color: AppColors.background.withValues(alpha: 0.9),
+                      borderRadius: Radii.mdAll,
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.place_rounded,
+                          color: AppColors.danger,
                         ),
-                      );
-                    }
-                  },
-                ),
-                const SizedBox(width: Gap.sm),
-                Expanded(
-                  child: AppButton(
-                    label: 'C’est ici',
-                    icon: Icons.check_rounded,
-                    onPressed: () => Navigator.pop(context, _center),
+                        const SizedBox(width: Gap.xs),
+                        Expanded(
+                          child: Text(
+                            _label!,
+                            style: t.titleSmall,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
+                Row(
+                  children: [
+                    GlassIconButton(
+                      icon: Icons.my_location_rounded,
+                      tooltip: 'Ma position',
+                      size: 60,
+                      onPressed: _locate,
+                    ),
+                    const SizedBox(width: Gap.sm),
+                    Expanded(
+                      child: AppButton(
+                        label: 'C’est ici',
+                        icon: Icons.check_rounded,
+                        onPressed: () {
+                          final typed = _query.text.trim();
+                          Navigator.pop<PickedPlace>(context, (
+                            point: _center,
+                            label: _label ?? (typed.isEmpty ? null : typed),
+                          ));
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),

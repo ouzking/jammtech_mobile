@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show RealtimeChannel;
 
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/jamm_map.dart';
 import '../../core/widgets/widgets.dart';
 import '../../data/backend.dart';
 import '../../data/repositories/location_repository.dart' show LivePoint;
 import '../../data/repositories/transport_repository.dart';
-import '../map.dart' show darkMapStyle;
 
 /// Côté proche : suivi en direct du trajet d'une personne que je protège.
 class WatchTripScreen extends StatefulWidget {
@@ -26,7 +25,8 @@ class _WatchTripScreenState extends State<WatchTripScreen> {
   LiveTrip? _live;
   String? _photoUrl;
   RealtimeChannel? _channel;
-  GoogleMapController? _map;
+  final _map = MapController();
+  bool _mapReady = false;
   bool _loading = true;
   bool _ended = false;
 
@@ -40,7 +40,6 @@ class _WatchTripScreenState extends State<WatchTripScreen> {
   void dispose() {
     final c = _channel;
     if (c != null) Backend.client.removeChannel(c);
-    _map?.dispose();
     super.dispose();
   }
 
@@ -138,7 +137,7 @@ class _WatchTripScreenState extends State<WatchTripScreen> {
   void _focus() {
     if (_trail.isEmpty) return;
     final p = _trail.last;
-    _map?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(p.lat, p.lng), 15.5));
+    if (_mapReady) _map.move(LatLng(p.lat, p.lng), 15.5);
   }
 
   @override
@@ -156,39 +155,34 @@ class _WatchTripScreenState extends State<WatchTripScreen> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: GoogleMap(
-              initialCameraPosition: CameraPosition(target: target, zoom: 14),
-              style: darkMapStyle,
-              zoomControlsEnabled: false,
-              mapToolbarEnabled: false,
-              myLocationButtonEnabled: false,
-              padding: const EdgeInsets.only(top: 120, bottom: 280),
-              onMapCreated: (c) {
-                _map = c;
+            child: FlutterMapReady(
+              onReady: () {
+                _mapReady = true;
                 _focus();
               },
-              polylines: {
-                if (_trail.length > 1)
-                  Polyline(
-                    polylineId: const PolylineId('trail'),
-                    color: AppColors.brand,
-                    width: 4,
-                    points: [for (final p in _trail) LatLng(p.lat, p.lng)],
-                  ),
-              },
-              markers: {
-                if (last != null)
-                  Marker(markerId: const MarkerId('me'), position: target),
-                if (trip?.destLat != null)
-                  Marker(
-                    markerId: const MarkerId('dest'),
-                    position: LatLng(trip!.destLat!, trip.destLng!),
-                    icon: BitmapDescriptor.defaultMarkerWithHue(
-                      BitmapDescriptor.hueGreen,
+              child: JammMap(
+                controller: _map,
+                center: target,
+                zoom: 14,
+                polylines: [
+                  if (_trail.length > 1)
+                    Polyline(
+                      points: [for (final p in _trail) LatLng(p.lat, p.lng)],
+                      color: AppColors.brand,
+                      strokeWidth: 5,
                     ),
-                    infoWindow: InfoWindow(title: trip.destinationLabel),
-                  ),
-              },
+                ],
+                markers: [
+                  if (trip?.destLat != null)
+                    dotMarker(
+                      LatLng(trip!.destLat!, trip.destLng!),
+                      color: AppColors.success,
+                      icon: Icons.flag_rounded,
+                    ),
+                  if (last != null)
+                    dotMarker(target, icon: trip?.mode.icon ?? Icons.person),
+                ],
+              ),
             ),
           ),
           SafeArea(
