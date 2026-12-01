@@ -13,6 +13,9 @@ import 'services/unlock_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Portrait uniquement (comme Wave) : les gros boutons restent toujours au
+  // même endroit, et les écrans ne débordent jamais en paysage.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
